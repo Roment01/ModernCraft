@@ -29,6 +29,6 @@
 
 ## 6. Контакты
 
-По вопросам о данных и работе игры пишите Разработчику: https://taplink.cc/roment01.link
+По вопросам о данных и работе игры пишите Разработчику: https://taplink.cc/roment01.link или в официальном канале https://t.me/moderncraft_official
 
 Исходный код игры открыт: https://github.com/Roment01/ModernCraft

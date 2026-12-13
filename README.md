@@ -62,7 +62,8 @@ docs/          — иконка и материалы
 
 ## Ссылки
 
-- Telegram: https://t.me/addlist/2P00_fc3mMxmMWQy
+- Официальный Telegram-канал игры: https://t.me/moderncraft_official
+- Мои проекты (папка каналов): https://t.me/addlist/2P00_fc3mMxmMWQy
 - Все проекты и соцсети: https://taplink.cc/roment01.link
 
 **Автор:** Roment01
