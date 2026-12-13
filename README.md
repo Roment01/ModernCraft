@@ -39,7 +39,6 @@
 
 ```
 index.html     — вся игра (HTML + CSS + JS)
-version.json   — версия и номер сборки
 CHANGELOG.md   — история изменений
 PRIVACY.md     — политика конфиденциальности
 docs/          — иконка и материалы
