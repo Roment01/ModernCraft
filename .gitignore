@@ -32,3 +32,8 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# ключи подписи — никогда не публиковать
+*.jks
+*.keystore
+*.p12

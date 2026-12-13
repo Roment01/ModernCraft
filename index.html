@@ -1,432 +1,370 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>ModernCraft</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#87CEEB">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ModernCraft</title>
+<meta name="theme-color" content="#87CEEB">
+<style>
+  * { box-sizing: border-box; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #87CEEB; font-family: Arial, Helvetica, sans-serif; color: #fff; }
+  canvas { display: block; width: 100vw; height: 100vh; }
 
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      user-select: none;
-    }
+  /* ---------- Меню ---------- */
+  #menu { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
+          background: linear-gradient(#5aa8e8 0%, #87CEEB 55%, #6b4f2a 55%, #4a3519 100%); }
+  #menu.hidden { display: none; }
+  .panel { width: min(92vw, 640px); max-height: 100vh; overflow-y: auto; touch-action: pan-y; padding: 14px 18px; text-align: center; }
+  h1 { margin: 0 0 2px; font-size: clamp(28px, 8vh, 52px); letter-spacing: 3px; text-shadow: 0 4px 0 #1b5e20, 0 6px 12px rgba(0,0,0,.4); color: #8bff7a; }
+  .sub { margin: 0 0 12px; font-size: 13px; opacity: .95; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .mbtn { display: block; width: 100%; margin: 6px 0; padding: 8px; font-size: 17px; font-weight: bold; color: #fff;
+          background: #5d5d5d; border: 3px solid #1e1e1e; border-radius: 4px; box-shadow: inset 0 -4px 0 rgba(0,0,0,.35), inset 0 3px 0 rgba(255,255,255,.25); }
+  .mbtn:active { background: #4a8f3c; }
+  .mbtn.primary { background: #3f9b2e; }
+  .mbtn[hidden] { display: none; }
+  .row { display: flex; gap: 8px; }
+  .row .mbtn { flex: 1; }
+  #teaser { margin: 8px 0 4px; padding: 8px 12px; background: rgba(10, 10, 30, .72); border: 2px dashed #ffd54f; border-radius: 8px; font-size: 14px; line-height: 1.35; }
+  #teaser b { color: #ffd54f; font-size: 16px; }
+  #teaser .code { display: inline-block; margin-top: 4px; padding: 2px 8px; background: #000; color: #8bff7a; border-radius: 4px; font-family: monospace; letter-spacing: 2px; }
+  #about { display: none; margin-top: 8px; padding: 10px; background: rgba(0,0,0,.55); border-radius: 8px; font-size: 13px; line-height: 1.4; text-align: left; }
+  #ver { margin-top: 8px; font-size: 12px; opacity: .85; text-shadow: 0 1px 2px #000; }
 
-    body {
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background: #87CEEB;
-      font-family: Arial, sans-serif;
-    }
-
-    #loading {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #222;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-      transition: opacity 0.5s ease;
-    }
-
-    #menu {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      background: rgba(0, 0, 0, 0.6);
-      color: #fff;
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 14px;
-      z-index: 100;
-    }
-
-    #changelog {
-      margin-top: 5px;
-      font-size: 12px;
-      opacity: 0.9;
-    }
-
-    #resetBtn {
-      margin-top: 8px;
-      padding: 5px 10px;
-      background: #ff4d4d;
-      border: none;
-      color: white;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 12px;
-    }
-
-    #resetBtn:active {
-      background: #cc0000;
-    }
-
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
-
-    /* Экранные кнопки для мобильных */
-    .touch-controls {
-      position: fixed;
-      bottom: 20px;
-      left: 0;
-      width: 100%;
-      height: 100px;
-      display: flex;
-      justify-content: space-between;
-      padding: 0 20px;
-      z-index: 200;
-      pointer-events: none;
-    }
-
-    .d-pad, .action-pad {
-      display: flex;
-      gap: 10px;
-      pointer-events: auto;
-    }
-
-    .btn {
-      width: 60px;
-      height: 60px;
-      background: rgba(255, 255, 255, 0.3);
-      border: 2px solid rgba(255, 255, 255, 0.6);
-      border-radius: 50%;
-      color: white;
-      font-size: 24px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      backdrop-filter: blur(4px);
-    }
-
-    .btn:active {
-      background: rgba(255, 255, 255, 0.6);
-    }
-
-    /* Плашка установки PWA */
-    #pwaInstallBanner {
-      position: fixed;
-      bottom: 120px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(34, 34, 34, 0.95);
-      color: white;
-      padding: 12px 20px;
-      border-radius: 12px;
-      display: none;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-      z-index: 500;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    #pwaInstallBanner button {
-      background: #4CAF50;
-      color: white;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    #pwaInstallBanner .close-btn {
-      background: transparent;
-      color: #aaa;
-      font-size: 16px;
-      padding: 4px;
-    }
-  </style>
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; z-index: 100; pointer-events: none; display: none; }
+  #hud.on { display: block; }
+  .pad { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 10px; pointer-events: auto; }
+  #padL { left: calc(14px + env(safe-area-inset-left)); }
+  #padR { right: calc(14px + env(safe-area-inset-right)); }
+  .btn { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.28); border: 2px solid rgba(255,255,255,.65);
+         display: flex; align-items: center; justify-content: center; font-size: 26px; color: #fff; }
+  .btn.down { background: rgba(255,255,255,.6); }
+  #hotbar { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; pointer-events: auto; }
+  .slot { width: 46px; height: 46px; border: 3px solid #333; background: rgba(0,0,0,.45); border-radius: 4px; display: flex; align-items: flex-end; justify-content: center; }
+  .slot.sel { border-color: #fff; background: rgba(255,255,255,.25); }
+  .slot i { display: block; width: 28px; height: 28px; margin-bottom: 5px; border: 1px solid rgba(0,0,0,.5); }
+  #menuBtn { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); width: 46px; height: 46px; border-radius: 8px;
+             pointer-events: auto; background: rgba(0,0,0,.5); font-size: 22px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,.5); }
+  #modeBtn { width: 64px; height: 64px; }
+  #toast { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); padding: 6px 12px; background: rgba(0,0,0,.6); border-radius: 6px; font-size: 13px; opacity: 0; transition: opacity .3s; }
+</style>
 </head>
 <body>
-  <!-- Загрузочный экран -->
-  <div id="loading">
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="menuBtn">☰</div>
+  <div id="hotbar"></div>
+  <div id="toast"></div>
+  <div class="pad" id="padL">
+    <div class="btn" id="bLeft">◄</div>
+    <div class="btn" id="bRight">►</div>
+  </div>
+  <div class="pad" id="padR">
+    <div class="btn" id="modeBtn">⛏</div>
+    <div class="btn" id="bJump">▲</div>
+  </div>
+</div>
+
+<div id="menu">
+  <div class="panel">
     <h1>ModernCraft</h1>
-    <p id="versionText">Загрузка...</p>
-  </div>
-
-  <!-- Меню с информацией -->
-  <div id="menu">
-    <div id="versionUI">Версия игры: --</div>
-    <div id="changelog">Что нового: --</div>
-    <button id="resetBtn">Сбросить мир</button>
-  </div>
-
-  <!-- Баннер установки PWA -->
-  <div id="pwaInstallBanner">
-    <span>Установить ModernCraft как приложение?</span>
-    <button id="pwaInstallBtn">Установить</button>
-    <button class="close-btn" id="pwaCloseBtn">✕</button>
-  </div>
-
-  <!-- Экранное управление -->
-  <div class="touch-controls">
-    <div class="d-pad">
-      <div class="btn" id="btnLeft">◄</div>
-      <div class="btn" id="btnRight">►</div>
+    <p class="sub">2D-песочница в твоём кармане</p>
+    <button class="mbtn primary" id="mContinue" hidden>▶ Продолжить</button>
+    <button class="mbtn" id="mNew">🌍 Новый мир</button>
+    <div class="row">
+      <button class="mbtn" id="mAbout">ℹ Об игре</button>
+      <button class="mbtn" id="mExit" hidden>⌂ Выйти</button>
     </div>
-    <div class="action-pad">
-      <div class="btn" id="btnJump">▲</div>
+    <div id="about">
+      <b>Управление.</b> ◄ ► — идти, ▲ — прыжок. Кнопка ⛏/🧱 переключает режим: ломать или ставить блок. Нажми на блок рядом с героем. Выбери блок вверху.<br>
+      <b>ПК:</b> A/D или стрелки, пробел — прыжок, ЛКМ — ломать, ПКМ — ставить, цифры 1–5 — выбор блока, Esc — меню.
     </div>
+    <div id="teaser">
+      <b>🖥 ПК-версия</b><br>
+      Что-то большее уже строится за кулисами… Больше блоков, больше мир, и это не просто порт.<br>
+      Дата выхода: <span class="code">27.01.27</span><br>
+      <small>Следи за новостями в Telegram — Roment01</small>
+    </div>
+    <div id="ver"></div>
   </div>
+</div>
 
-  <!-- Игровой холст -->
-  <canvas id="game"></canvas>
+<script>
+(() => {
+  'use strict';
+  const VERSION = '1.2.0', BUILD = 6;
+  const W = 160, H = 64;           // размер мира в блоках
+  const SAVE_KEY = 'moderncraft_world_v2';
+  const OLD_KEY = 'moderncraft_world_save';
 
-  <script>
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
+  const BLOCKS = [
+    null,
+    { name: 'Земля',  color: '#6b4f2a' },
+    { name: 'Камень', color: '#8a8a8a' },
+    { name: 'Дерево', color: '#8b5a2b' },
+    { name: 'Доски',  color: '#c8934a' },
+    { name: 'Листва', color: '#2e8b3a' }
+  ];
+  const HOTBAR = [1, 2, 3, 4, 5];
 
-    const blockSize = 40;
-    let cols = 0;
-    let rows = 0;
-    let world = [];
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
 
-    const SAVE_KEY = 'moderncraft_world_save';
+  let world = new Uint8Array(W * H);
+  let bs = 40, dpr = 1;            // размер блока в пикселях канвы
+  let playing = false, inGame = false;
+  let selected = 0, mode = 'break';
+  let cam = { x: 0, y: 0 };
 
-    // Сохранение мира в LocalStorage
-    function saveWorld() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(world));
-      } catch (e) {
-        console.error('Ошибка сохранения мира:', e);
-      }
+  const player = { x: 0, y: 0, vx: 0, vy: 0, w: 0.7, h: 1.8, onGround: false, face: 1 };
+  const input = { left: false, right: false, jump: false };
+  const keys = {};
+
+  /* ---------- Мир ---------- */
+  const get = (x, y) => (x < 0 || x >= W || y < 0 || y >= H) ? 0 : world[y * W + x];
+  const set = (x, y, v) => { if (x >= 0 && x < W && y >= 0 && y < H) world[y * W + x] = v; };
+
+  function generate() {
+    world = new Uint8Array(W * H);
+    const hs = [];
+    for (let x = 0; x < W; x++) {
+      const h = 28 + Math.round(4 * Math.sin(x * 0.07) + 3 * Math.sin(x * 0.19 + 1) + 1.5 * Math.sin(x * 0.43));
+      hs.push(h);
+      for (let y = h; y < H; y++) set(x, y, y < h + 4 ? 1 : 2);
     }
-
-    // Загрузка мира из LocalStorage
-    function loadWorld() {
-      try {
-        const savedData = localStorage.getItem(SAVE_KEY);
-        if (savedData) {
-          return JSON.parse(savedData);
-        }
-      } catch (e) {
-        console.error('Ошибка загрузки сохранения:', e);
-      }
-      return null;
+    for (let x = 4; x < W - 4; x += 5 + Math.floor(Math.random() * 6)) {
+      const top = hs[x] - 1;
+      for (let i = 0; i < 4; i++) set(x, top - i, 3);
+      for (let dy = -2; dy <= 0; dy++)
+        for (let dx = -2; dx <= 2; dx++)
+          if (!(Math.abs(dx) === 2 && dy !== 0) && get(x + dx, top - 4 + dy) === 0) set(x + dx, top - 4 + dy, 5);
     }
+    spawn(hs);
+  }
+  function spawn() {
+    const x = Math.floor(W / 2);
+    let y = 0; while (y < H && get(x, y) === 0) y++;
+    player.x = x + 0.15; player.y = y - player.h - 0.01; player.vx = player.vy = 0;
+  }
 
-    // Инициализация или генерация нового мира
-    function initWorld() {
-      cols = Math.ceil(canvas.width / blockSize);
-      rows = Math.ceil(canvas.height / blockSize);
+  /* ---------- Сохранение ---------- */
+  function save() {
+    try {
+      let s = '';
+      for (let i = 0; i < world.length; i += 4096) s += String.fromCharCode.apply(null, world.subarray(i, i + 4096));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 2, b: btoa(s), px: player.x, py: player.y, sel: selected }));
+    } catch (e) { /* хранилище недоступно */ }
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      const s = atob(d.b);
+      if (s.length !== W * H) return false;
+      for (let i = 0; i < s.length; i++) world[i] = s.charCodeAt(i);
+      player.x = d.px; player.y = d.py; player.vx = player.vy = 0;
+      selected = d.sel || 0;
+      return true;
+    } catch (e) { return false; }
+  }
+  const hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
 
-      const savedWorld = loadWorld();
-
-      if (savedWorld && savedWorld.length > 0) {
-        world = savedWorld;
-      } else {
-        world = [];
-        for (let y = 0; y < rows; y++) {
-          world[y] = [];
-          for (let x = 0; x < cols; x++) {
-            world[y][x] = y > Math.floor(rows / 2) ? 1 : 0;
-          }
-        }
-        saveWorld();
-      }
+  /* ---------- Физика ---------- */
+  function hits(px, py) {
+    const x0 = Math.floor(px), x1 = Math.floor(px + player.w - 1e-6);
+    const y0 = Math.floor(py), y1 = Math.floor(py + player.h - 1e-6);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (x < 0 || x >= W || y >= H) return true;
+      if (y >= 0 && world[y * W + x]) return true;
     }
+    return false;
+  }
+  function step(dt) {
+    const left = input.left || keys.KeyA || keys.ArrowLeft;
+    const right = input.right || keys.KeyD || keys.ArrowRight;
+    const jump = input.jump || keys.Space || keys.KeyW || keys.ArrowUp;
+    player.vx = (right ? 1 : 0) * 4.8 - (left ? 1 : 0) * 4.8;
+    if (player.vx) player.face = Math.sign(player.vx);
+    if (jump && player.onGround) { player.vy = -9; player.onGround = false; }
+    player.vy = Math.min(player.vy + 28 * dt, 22);
 
-    // Сброс сохранения
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      if (confirm('Вы уверены, что хотите сбросить сохраненный мир?')) {
-        localStorage.removeItem(SAVE_KEY);
-        world = [];
-        initWorld();
-      }
+    let nx = player.x + player.vx * dt;
+    if (hits(nx, player.y)) { nx = player.vx > 0 ? Math.floor(nx + player.w) - player.w - 1e-4 : Math.floor(nx) + 1 + 1e-4; }
+    player.x = nx;
+
+    let ny = player.y + player.vy * dt;
+    player.onGround = false;
+    if (hits(player.x, ny)) {
+      if (player.vy > 0) { ny = Math.floor(ny + player.h) - player.h - 1e-4; player.onGround = true; }
+      else ny = Math.floor(ny) + 1 + 1e-4;
+      player.vy = 0;
+    }
+    player.y = ny;
+    if (player.y > H + 10) { spawn(); toast('Ты упал — возвращаю на поверхность'); }
+  }
+
+  /* ---------- Действия с блоками ---------- */
+  function act(px, py, kind) {
+    const bx = Math.floor((px + cam.x * bs) / bs);
+    const by = Math.floor((py + cam.y * bs) / bs);
+    const dx = bx + 0.5 - (player.x + player.w / 2), dy = by + 0.5 - (player.y + player.h / 2);
+    if (dx * dx + dy * dy > 36) { toast('Слишком далеко'); return; }
+    if (bx < 0 || bx >= W || by < 0 || by >= H) return;
+    if (kind === 'break') {
+      if (get(bx, by)) { set(bx, by, 0); save(); }
+    } else if (!get(bx, by)) {
+      // нельзя ставить блок внутри игрока
+      if (bx + 1 > player.x && bx < player.x + player.w && by + 1 > player.y && by < player.y + player.h) return;
+      set(bx, by, HOTBAR[selected]); save();
+    }
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (!playing) return;
+    e.preventDefault();
+    let kind = mode;
+    if (e.pointerType === 'mouse') kind = e.button === 2 ? 'place' : 'break';
+    act(e.clientX * dpr, e.clientY * dpr, kind);
+  });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* ---------- Ввод ---------- */
+  addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'Escape') toggleMenu();
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= HOTBAR.length) selectSlot(n - 1);
+  });
+  addEventListener('keyup', e => keys[e.code] = false);
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; input.left = input.right = input.jump = false; });
+
+  function hold(id, name) {
+    const el = $(id);
+    const on = e => { e.preventDefault(); input[name] = true; el.classList.add('down'); try { el.setPointerCapture(e.pointerId); } catch (_) {} };
+    const off = e => { e.preventDefault(); input[name] = false; el.classList.remove('down'); };
+    el.addEventListener('pointerdown', on);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => el.addEventListener(t, off));
+  }
+  hold('bLeft', 'left'); hold('bRight', 'right'); hold('bJump', 'jump');
+
+  $('modeBtn').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    mode = mode === 'break' ? 'place' : 'break';
+    $('modeBtn').textContent = mode === 'break' ? '⛏' : '🧱';
+    toast(mode === 'break' ? 'Режим: ломать' : 'Режим: ставить');
+  });
+
+  /* ---------- Хотбар / тост ---------- */
+  function buildHotbar() {
+    const hb = $('hotbar'); hb.innerHTML = '';
+    HOTBAR.forEach((id, i) => {
+      const s = document.createElement('div'); s.className = 'slot' + (i === selected ? ' sel' : '');
+      s.innerHTML = '<i style="background:' + BLOCKS[id].color + '"></i>';
+      s.addEventListener('pointerdown', e => { e.preventDefault(); selectSlot(i); });
+      hb.appendChild(s);
     });
+  }
+  function selectSlot(i) {
+    selected = i; buildHotbar(); toast(BLOCKS[HOTBAR[i]].name);
+  }
+  let toastT;
+  function toast(t) {
+    const el = $('toast'); el.textContent = t; el.style.opacity = 1;
+    clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 1200);
+  }
 
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      if (world.length === 0) {
-        initWorld();
-      }
+  /* ---------- Меню ---------- */
+  function showMenu() {
+    playing = false;
+    $('menu').classList.remove('hidden');
+    $('hud').classList.remove('on');
+    $('mContinue').hidden = !(inGame || hasSave());
+    $('mExit').hidden = !inGame;
+  }
+  function hideMenu() {
+    $('menu').classList.add('hidden');
+    $('hud').classList.add('on');
+    playing = true; last = performance.now();
+  }
+  function toggleMenu() { if (playing) { save(); showMenu(); } else if (inGame) hideMenu(); }
+
+  let newArmed = false;
+  $('mContinue').onclick = () => {
+    if (!inGame) { if (!load()) generate(); inGame = true; }
+    buildHotbar(); hideMenu();
+  };
+  $('mNew').onclick = () => {
+    // confirm() в WebView может не работать, поэтому подтверждаем вторым нажатием
+    if ((hasSave() || inGame) && !newArmed) {
+      newArmed = true; $('mNew').textContent = '⚠ Старый мир удалится. Нажми ещё раз';
+      setTimeout(() => { newArmed = false; $('mNew').textContent = '🌍 Новый мир'; }, 3000);
+      return;
     }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+    newArmed = false; $('mNew').textContent = '🌍 Новый мир';
+    generate(); selected = 0; save(); inGame = true; buildHotbar(); hideMenu();
+  };
+  $('mExit').onclick = () => { save(); inGame = false; showMenu(); };
+  $('mAbout').onclick = () => { const a = $('about'); a.style.display = a.style.display === 'block' ? 'none' : 'block'; };
+  $('menuBtn').addEventListener('pointerdown', e => { e.preventDefault(); toggleMenu(); });
+  addEventListener('pagehide', () => { if (inGame) save(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && inGame) save(); });
+  $('ver').textContent = 'Версия ' + VERSION + ' · сборка ' + BUILD + ' · Roment01';
 
-    // Загрузка конфигов
-    function loadJSON(url, fallback) {
-      return fetch(url)
-        .then(r => r.ok ? r.json() : fallback)
-        .catch(() => fallback);
+  /* ---------- Отрисовка ---------- */
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(innerWidth * dpr);
+    canvas.height = Math.floor(innerHeight * dpr);
+    bs = Math.max(24, Math.floor(canvas.height / 13));
+  }
+  addEventListener('resize', resize); resize();
+
+  function draw() {
+    const vw = canvas.width / bs, vh = canvas.height / bs;
+    cam.x = Math.max(0, Math.min(W - vw, player.x + player.w / 2 - vw / 2));
+    cam.y = Math.max(0, Math.min(H - vh, player.y + player.h / 2 - vh / 2));
+    const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    sky.addColorStop(0, '#5aa8e8'); sky.addColorStop(1, '#bfe6ff');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const x0 = Math.max(0, Math.floor(cam.x)), x1 = Math.min(W - 1, Math.ceil(cam.x + vw));
+    const y0 = Math.max(0, Math.floor(cam.y)), y1 = Math.min(H - 1, Math.ceil(cam.y + vh));
+    const ox = Math.round(cam.x * bs), oy = Math.round(cam.y * bs);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const t = world[y * W + x]; if (!t) continue;
+      const px = x * bs - ox, py = y * bs - oy;
+      ctx.fillStyle = BLOCKS[t].color; ctx.fillRect(px, py, bs, bs);
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(px, py + bs - 2, bs, 2); ctx.fillRect(px + bs - 2, py, 2, bs);
+      if (t === 1 && !get(x, y - 1)) { ctx.fillStyle = '#4CAF50'; ctx.fillRect(px, py, bs, Math.max(4, bs * 0.18)); }
     }
+    // игрок
+    const px = player.x * bs - ox, py = player.y * bs - oy, pw = player.w * bs, ph = player.h * bs;
+    ctx.fillStyle = '#2b6cb0'; ctx.fillRect(px, py + ph * 0.4, pw, ph * 0.6);
+    ctx.fillStyle = '#f1c27d'; ctx.fillRect(px + pw * 0.05, py, pw * 0.9, ph * 0.4);
+    ctx.fillStyle = '#222'; ctx.fillRect(px + pw * (player.face > 0 ? 0.6 : 0.2), py + ph * 0.13, pw * 0.15, ph * 0.08);
+  }
 
-    Promise.all([
-      loadJSON('version.json', { version: '0.2.0', build: '2' }),
-      loadJSON('changelog.json', { items: [{ text: 'Поддержка установки приложения (PWA)' }] })
-    ]).then(([v, c]) => {
-      document.getElementById('versionText').textContent = `Версия ${v.version} | Build ${v.build}`;
-      document.getElementById('versionUI').textContent = `Версия игры: ${v.version}`;
-      document.getElementById('changelog').textContent = `Что нового: ${c.items[0].text}`;
-    });
-
-    // Игрок
-    const player = {
-      x: 3,
-      y: 2,
-      vx: 0,
-      vy: 0,
-      width: 0.8,
-      height: 0.9,
-      onGround: false
-    };
-
-    const gravity = 0.35;
-    const keys = {};
-
-    document.addEventListener('keydown', e => keys[e.code] = true);
-    document.addEventListener('keyup', e => keys[e.code] = false);
-
-    // Сенсорное управление
-    function bindTouch(elementId, code) {
-      const btn = document.getElementById(elementId);
-      btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[code] = true; });
-      btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[code] = false; });
+  let last = performance.now();
+  function loop(now) {
+    if (playing) {
+      let dt = Math.min((now - last) / 1000, 0.05); last = now;
+      step(dt / 2); step(dt / 2);
     }
-    bindTouch('btnLeft', 'KeyA');
-    bindTouch('btnRight', 'KeyD');
-    bindTouch('btnJump', 'Space');
+    if (inGame) draw();
+    else { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
 
-    // Проверка физических блоков
-    function isSolid(x, y) {
-      const bx = Math.floor(x);
-      const by = Math.floor(y);
-      if (by < 0) return false;
-      if (!world[by] || world[by][bx] === undefined) return true;
-      return world[by][bx] === 1;
-    }
+  // автосохранение
+  setInterval(() => { if (playing) save(); }, 15000);
 
-    // Строительство / разрушение
-    canvas.addEventListener('click', e => interactWorld(e, 1));
-    canvas.addEventListener('contextmenu', e => {
-      e.preventDefault();
-      interactWorld(e, 0);
-    });
-
-    function interactWorld(e, blockType) {
-      const rect = canvas.getBoundingClientRect();
-      const x = Math.floor((e.clientX - rect.left) / blockSize);
-      const y = Math.floor((e.clientY - rect.top) / blockSize);
-      if (world[y] && world[y][x] !== undefined) {
-        world[y][x] = blockType;
-        saveWorld();
-      }
-    }
-
-    // Игровой цикл
-    function update() {
-      player.vx = 0;
-      if (keys['ArrowLeft'] || keys['KeyA']) player.vx = -0.12;
-      if (keys['ArrowRight'] || keys['KeyD']) player.vx = 0.12;
-
-      if ((keys['ArrowUp'] || keys['KeyW'] || keys['Space']) && player.onGround) {
-        player.vy = -0.32;
-        player.onGround = false;
-      }
-
-      player.vy += gravity * 0.05;
-
-      player.x += player.vx;
-      if (isSolid(player.x, player.y) || isSolid(player.x + player.width, player.y)) {
-        player.x -= player.vx;
-      }
-
-      player.y += player.vy;
-      if (isSolid(player.x, player.y + player.height) || isSolid(player.x + player.width, player.y + player.height)) {
-        player.y = Math.floor(player.y + player.height) - player.height;
-        player.vy = 0;
-        player.onGround = true;
-      } else {
-        player.onGround = false;
-      }
-
-      draw();
-      requestAnimationFrame(update);
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          if (world[y] && world[y][x] === 1) {
-            ctx.fillStyle = '#6b4f2a';
-            ctx.fillRect(x * blockSize, y * blockSize, blockSize, blockSize);
-
-            if (y > 0 && world[y - 1] && world[y - 1][x] === 0) {
-              ctx.fillStyle = '#4CAF50';
-              ctx.fillRect(x * blockSize, y * blockSize, blockSize, 6);
-            }
-          }
-        }
-      }
-
-      ctx.fillStyle = '#E91E63';
-      ctx.fillRect(
-        player.x * blockSize,
-        player.y * blockSize,
-        player.width * blockSize,
-        player.height * blockSize
-      );
-    }
-
-    setTimeout(() => {
-      const loader = document.getElementById('loading');
-      loader.style.opacity = '0';
-      setTimeout(() => loader.style.display = 'none', 500);
-      update();
-    }, 800);
-
-    // ====================== ЛОГИКА PWA УСТАНОВКИ ======================
-    let deferredPrompt;
-    const pwaBanner = document.getElementById('pwaInstallBanner');
-    const pwaBtn = document.getElementById('pwaInstallBtn');
-    const pwaCloseBtn = document.getElementById('pwaCloseBtn');
-
-    // Перехватываем событие предложения установки
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      // Показываем плашку предложения установки
-      pwaBanner.style.display = 'flex';
-    });
-
-    pwaBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      pwaBanner.style.display = 'none';
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      console.log(`Результат установки: ${outcome}`);
-      deferredPrompt = null;
-    });
-
-    pwaCloseBtn.addEventListener('click', () => {
-      pwaBanner.style.display = 'none';
-    });
-
-    // Регистрация Service Worker с версией v=2 для обновления кэша
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('service-worker.js?v=2')
-          .then(reg => console.log('✅ Service Worker зарегистрирован'))
-          .catch(err => console.error('❌ Ошибка SW:', err));
-      });
-    }
-  </script>
+  // чистим старое сохранение v1 (другой формат)
+  try { localStorage.removeItem(OLD_KEY); } catch (e) {}
+  showMenu();
+})();
+</script>
 </body>
 </html>
