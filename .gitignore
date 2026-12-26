@@ -37,3 +37,8 @@ google-services.json
 *.jks
 *.keystore
 *.p12
+
+# сборка и звуки (создаются скриптами tools/)
+dist/
+tools/out/
+__pycache__/
