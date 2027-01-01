@@ -1,5 +1,5 @@
   'use strict';
-  const VERSION = '1.3.0', BUILD = 13;
+  const VERSION = '1.3.1', BUILD = 13;
   /* Адрес сервера авторизации. Меняется ТОЛЬКО здесь. */
   const API_URL = 'https://moderncraft-auth.pages.dev';
   /* Новогоднее событие: с 20.12.2026 по 14.01.2027 включительно (по времени устройства). */
