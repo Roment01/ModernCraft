@@ -12,7 +12,7 @@
   const inWebView = () => /; wv\)/.test(navigator.userAgent) || /Version\/[\d.]+ Chrome\/[\d.]+ Mobile/.test(navigator.userAgent) && /Android/.test(navigator.userAgent) && /wv/.test(navigator.userAgent);
   function launchAuth(p, link, lid, v) {
     pend = { lid, v, t: Date.now(), p, link: !!link }; savePend();
-    const url = API_URL + '/auth/' + p + '/start?lid=' + lid + '&v=' + v;
+    const url = API_URL + '/auth/' + p + '/start?lid=' + lid + '&v=' + v + (link ? '&l=1' : '');
     accLink = url;
     const what = link ? 'Привязка' : 'Вход';
     if (inWebView()) {

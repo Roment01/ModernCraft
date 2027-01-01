@@ -1,5 +1,5 @@
   'use strict';
-  const VERSION = '1.3.0', BUILD = 12;
+  const VERSION = '1.3.0', BUILD = 13;
   /* Адрес сервера авторизации. Меняется ТОЛЬКО здесь. */
   const API_URL = 'https://moderncraft-auth.pages.dev';
   /* Новогоднее событие: с 20.12.2026 по 14.01.2027 включительно (по времени устройства). */
@@ -627,6 +627,7 @@
     pollBusy = false;
     if (!pend) return;
     const d = r.ok && r.data;
+    if (pend.link && d && d.status === 'ok') { cancelLogin('Привязка не удалась: вход не выполнен. Нажми «Привязать» ещё раз.'); return; }   // привязка никогда не подменяет аккаунт
     if (d && d.status === 'ok' && d.token) {
       auth = { token: d.token, user: d.user }; saveAuth();
       pend = null; savePend(); stopPoll(); accLink = ''; accMsg = ''; editing = false;
